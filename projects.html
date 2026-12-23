@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Projects - ImpactConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>ImpactConnect</h2>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="ngo-dashboard.html">NGO</a>
+        <a href="company-dashboard.html">Company</a>
+        <a href="donor-dashboard.html">Donor</a>
+    </nav>
+</header>
+
+<section class="dashboard">
+
+    <h1>Explore Social Projects</h1>
+    <p>Find projects and support meaningful causes.</p>
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search project name or location..."
+    >
+
+    <select id="categoryFilter">
+        <option value="All">All Categories</option>
+        <option value="Education">Education</option>
+        <option value="Healthcare">Healthcare</option>
+        <option value="Environment">Environment</option>
+        <option value="Women Empowerment">Women Empowerment</option>
+        <option value="Community Development">Community Development</option>
+    </select>
+
+    <div id="projectResults"></div>
+
+    <p id="noResults"></p>
+
+</section>
+
+<script>
+const projects = JSON.parse(
+    localStorage.getItem("projects") || "[]"
+);
+
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const results = document.getElementById("projectResults");
+
+function showProjects() {
+
+    results.innerHTML = "";
+
+    const search = searchInput.value.toLowerCase();
+    const category = categoryFilter.value;
+
+    const filtered = projects.filter(function(project) {
+
+        const matchesSearch =
+            project.name.toLowerCase().includes(search) ||
+            project.location.toLowerCase().includes(search);
+
+        const matchesCategory =
+            category === "All" || project.category === category;
+
+        return matchesSearch && matchesCategory;
+    });
+
+    document.getElementById("noResults").textContent =
+        filtered.length === 0 ? "No projects found." : "";
+
+    filtered.forEach(function(project) {
+
+        const card = document.createElement("div");
+        card.className = "project-box";
+
+        const title = document.createElement("h3");
+        title.textContent = project.name;
+
+        const details = document.createElement("p");
+        details.textContent =
+            project.category + " | " + project.location;
+
+        const description = document.createElement("p");
+        description.textContent = project.description;
+
+        const amount = document.createElement("p");
+        amount.textContent = "Target: ₹" + project.amount;
+
+        card.append(title, details, description, amount);
+        results.appendChild(card);
+    });
+}
+
+searchInput.addEventListener("input", showProjects);
+categoryFilter.addEventListener("change", showProjects);
+
+showProjects();
+</script>
+
+</body>
+</html>

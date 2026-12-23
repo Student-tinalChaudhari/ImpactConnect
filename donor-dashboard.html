@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard - ImpactConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>ImpactConnect</h2>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="donor-dashboard.html">Dashboard</a>
+        <a href="login.html">Logout</a>
+    </nav>
+</header>
+
+<section class="dashboard">
+
+    <h1>Donor Dashboard</h1>
+    <p>Welcome! Your support can change lives.</p>
+
+    <div class="dashboard-cards">
+
+        <div class="dash-card">
+            <h3>Available Projects</h3>
+            <h1 id="totalProjects">0</h1>
+        </div>
+
+        <div class="dash-card">
+            <h3>Donations Made</h3>
+            <h1 id="totalDonations">₹0</h1>
+        </div>
+
+        <div class="dash-card">
+            <h3>Your Impact</h3>
+            <h1>Make a Difference</h1>
+        </div>
+
+    </div>
+
+    <h2>Explore Social Projects</h2>
+
+    <div id="donorProjects"></div>
+
+    <h2>My Donation History</h2>
+
+    <div id="donationHistory">
+        <p>No donations made yet.</p>
+    </div>
+
+</section>
+
+<script>
+
+async function loadDonorDashboard() {
+
+    const container = document.getElementById("donorProjects");
+    const history = document.getElementById("donationHistory");
+
+    // Demo donation history (localStorage)
+    const donations = JSON.parse(
+        localStorage.getItem("donations") || "[]"
+    );
+
+    const total = donations.reduce(
+        (sum, donation) => sum + Number(donation.amount), 0
+    );
+
+    document.getElementById("totalDonations").textContent = "₹" + total;
+
+    try {
+
+        // Fetch projects from MySQL through Flask
+        const response = await fetch(
+            "http://127.0.0.1:5000/projects"
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load projects");
+        }
+
+        const projects = await response.json();
+
+        document.getElementById("totalProjects").textContent =
+            projects.length;
+
+        container.innerHTML = "";
+
+        if (projects.length === 0) {
+            container.textContent = "No projects available.";
+        }
+
+        projects.forEach(function(project) {
+
+            const card = document.createElement("div");
+            card.className = "project-box";
+
+            const name = document.createElement("h3");
+            name.textContent = project.project_name;
+
+            const category = document.createElement("p");
+            category.textContent = "Category: " + project.category;
+
+            const location = document.createElement("p");
+            location.textContent = "Location: " + project.location;
+
+            const description = document.createElement("p");
+            description.textContent = project.description;
+
+            const amount = document.createElement("p");
+            amount.textContent =
+                "Target Amount: ₹" + project.target_amount;
+
+            const button = document.createElement("button");
+            button.textContent = "Support Project";
+
+            button.onclick = function() {
+
+                const donation = prompt(
+                    "Enter demo donation amount in ₹:"
+                );
+
+                if (donation === null) return;
+
+                const value = Number(donation);
+
+                if (!Number.isFinite(value) || value <= 0) {
+                    alert("Please enter a valid amount.");
+                    return;
+                }
+
+                const currentDonations = JSON.parse(
+                    localStorage.getItem("donations") || "[]"
+                );
+
+                currentDonations.push({
+                    project: project.project_name,
+                    amount: value
+                });
+
+                localStorage.setItem(
+                    "donations",
+                    JSON.stringify(currentDonations)
+                );
+
+                alert("Demo donation recorded successfully!");
+
+                location.reload();
+            };
+
+            card.append(
+                name,
+                category,
+                location,
+                description,
+                amount,
+                button
+            );
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        container.textContent =
+            "Error loading projects: " + error.message;
+
+    }
+
+    // Display demo donation history
+    history.innerHTML = "";
+
+    if (donations.length === 0) {
+        history.textContent = "No donations made yet.";
+    } else {
+
+        donations.forEach(function(donation) {
+
+            const item = document.createElement("p");
+
+            item.textContent =
+                donation.project + " - ₹" + donation.amount;
+
+            history.appendChild(item);
+
+        });
+
+    }
+}
+
+loadDonorDashboard();
+
+</script>
+
+</body>
+</html>

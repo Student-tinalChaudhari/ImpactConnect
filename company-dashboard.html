@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Dashboard - ImpactConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>ImpactConnect</h2>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="company-dashboard.html">Dashboard</a>
+        <a href="login.html">Logout</a>
+    </nav>
+</header>
+
+<section class="dashboard">
+
+    <h1>Company CSR Dashboard</h1>
+    <p>Welcome to your Corporate Social Responsibility workspace!</p>
+
+    <div class="dashboard-cards">
+
+        <div class="dash-card">
+            <h3>Available Projects</h3>
+            <h1 id="totalProjects">0</h1>
+        </div>
+
+        <div class="dash-card">
+            <h3>CSR Categories</h3>
+            <h1>05</h1>
+        </div>
+
+        <div class="dash-card">
+            <h3>Our CSR Goal</h3>
+            <h1>Social Impact</h1>
+        </div>
+
+    </div>
+
+    <h2>Explore Social Projects</h2>
+
+    <div id="companyProjects"></div>
+    <p id="emptyMessage"></p>
+
+</section>
+
+<script>
+async function loadCompanyProjects() {
+
+    const container = document.getElementById("companyProjects");
+    const total = document.getElementById("totalProjects");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    try {
+        const response = await fetch("http://127.0.0.1:5000/projects");
+
+        if (!response.ok) {
+            throw new Error("Unable to load projects");
+        }
+
+        const projects = await response.json();
+
+        container.innerHTML = "";
+        total.textContent = projects.length;
+
+        if (projects.length === 0) {
+            emptyMessage.textContent = "No projects available yet.";
+            return;
+        }
+
+        emptyMessage.textContent = "";
+
+        projects.forEach(function(project) {
+
+            const card = document.createElement("div");
+            card.className = "project-box";
+
+            const name = document.createElement("h3");
+            name.textContent = project.project_name;
+
+            const category = document.createElement("p");
+            category.textContent = "Category: " + project.category;
+
+            const location = document.createElement("p");
+            location.textContent = "Location: " + project.location;
+
+            const description = document.createElement("p");
+            description.textContent = project.description;
+
+            const amount = document.createElement("p");
+            amount.textContent = "CSR Funding Required: ₹" + project.target_amount;
+
+            const button = document.createElement("button");
+            button.textContent = "Interested in Supporting";
+
+            button.onclick = function() {
+                alert("Thank you for your interest in supporting " + project.project_name);
+            };
+
+            card.append(name, category, location, description, amount, button);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        emptyMessage.textContent = "Error loading projects: " + error.message;
+    }
+}
+
+loadCompanyProjects();
+</script>
+
+</body>
+</html>
+s
